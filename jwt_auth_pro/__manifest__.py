@@ -38,6 +38,7 @@
     'external_dependencies': {
     	'python': ["PyJWT", 'cryptography']
     },
+    'images':["static/description/banner.png"],
     'license': 'LGPL-3',
     'installable': True,
     'application': False,
