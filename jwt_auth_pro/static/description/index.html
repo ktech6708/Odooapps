@@ -1,0 +1,134 @@
+<section class="oe_container">
+    <div class="row oe_spaced">
+        <div class="col-12 text-center" style="padding: 24px 0;">
+            <img src="banner.png" class="img img-fluid" alt="JWT Auth Pro banner" style="max-width: 560px; border-radius: 8px;"/>
+        </div>
+    </div>
+
+    <div class="row oe_spaced">
+        <div class="col-12 text-center">
+            <h2 style="color:#714B67;">JWT Auth Pro — Stateless API Authentication for Odoo</h2>
+            <h4 class="text-muted">RS256 JWT + OAuth2 client_credentials, with zero server-side sessions</h4>
+        </div>
+    </div>
+
+    <div class="row oe_spaced">
+        <div class="col-12 col-lg-10 offset-lg-1">
+            <p>
+                Give external systems (HRMS vendors, Power Platform connectors, mobile apps,
+                partner integrations etc.) secure API access to your Odoo database — without ever
+                handing them a real Odoo username and password, and without relying on
+                session cookies that need to be kept alive and re-authenticated.
+            </p>
+            <p>
+                <strong>JWT Auth Pro</strong> implements a standard OAuth2
+                <code>client_credentials</code> grant on top of Odoo: integrators exchange a
+                <code>client_id</code> / <code>client_secret</code> pair for a short-lived,
+                RS256-signed JWT, then call your API endpoints with a
+                <code>Authorization: Bearer &lt;token&gt;</code> header. Every request is
+                authenticated independently — no session state is stored or read.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="row oe_spaced">
+        <div class="col-12 text-center">
+            <h3>Key Features</h3>
+        </div>
+    </div>
+    <div class="row oe_spaced">
+        <div class="col-12 col-md-6 col-lg-4 oe_spaced">
+            <h4><i class="fa fa-lock"/> Never share real logins</h4>
+            <p>
+                Service accounts are flagged <code>is_service_account</code> and are hard-blocked
+                from interactive login, portal access, or password authentication — even if a
+                password is somehow known. Partners only ever receive a client_id/secret.
+            </p>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4 oe_spaced">
+            <h4><i class="fa fa-key"/> Standard OAuth2 flow</h4>
+            <p>
+                A dedicated <code>/api/auth/token</code> endpoint implements the
+                <code>client_credentials</code> grant type, so any standard OAuth2 client
+                library, Postman, or Power Platform custom connector works out of the box.
+            </p>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4 oe_spaced">
+            <h4><i class="fa fa-refresh"/> Instant revocation</h4>
+            <p>
+                Every issued token is logged with a unique <code>jti</code> in a full audit
+                trail. Revoke a single token immediately via <code>/api/auth/revoke</code> —
+                no need to wait for expiry or rotate a shared secret.
+            </p>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4 oe_spaced">
+            <h4><i class="fa fa-plug"/> Drop-in decorator</h4>
+            <p>
+                Protect any existing or new controller with a single
+                <code>@jwt_authenticated</code> decorator. It resolves the request's
+                environment to the correct service user, per request, with no cookies involved.
+            </p>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4 oe_spaced">
+            <h4><i class="fa fa-shield"/> RS256, not shared secrets</h4>
+            <p>
+                Tokens are signed with an auto-generated RSA keypair (asymmetric RS256), stored
+                per-database in <code>ir.config_parameter</code> — never a shared HMAC secret
+                that has to be distributed to every service verifying tokens.
+            </p>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4 oe_spaced">
+            <h4><i class="fa fa-map-marker"/> Optional IP allowlisting</h4>
+            <p>
+                Restrict a given <code>api.client</code> to specific IPs or CIDR ranges, on top
+                of the client_credentials check, for partners with static egress IPs.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="row oe_spaced">
+        <div class="col-12 text-center">
+            <h3>How it works</h3>
+        </div>
+    </div>
+    <div class="row oe_spaced">
+        <div class="col-12 col-lg-10 offset-lg-1">
+            <ol>
+                <li>Create a non-interactive <strong>service user</strong> and tick <em>Service Account (API only)</em>.</li>
+                <br/>
+                <img src="./img/img2_users.png" class="img img-fluid" loading="lazy" alt="JWT Auth Pro User Screen" style="max-width: 100%; border-radius: 8px;"/>
+                <br/>
+                <li>Create an <strong>API Client</strong> record bound to that user; generate a client_secret (shown once).</li>
+                <br/>
+                <img src="./img/img4_Integration.png" class="img img-fluid" loading="lazy" alt="JWT Auth Pro User Screen" style="max-width: 100%; border-radius: 8px;"/>
+                <br/>
+                <li>Hand the integrator only the <code>client_id</code> / <code>client_secret</code> pair.</li>
+                <br/>
+                <li>They call <code>POST /api/auth/token</code> to exchange credentials for a short-lived JWT.</li>
+                <br/>
+                <img src="./img/postman_token_generation.png" class="img img-fluid" loading="lazy" alt="JWT Auth Pro User Screen" style="max-width: 100%; border-radius: 8px;"/>
+                <br/>
+                <li>They call your protected endpoints with <code>Authorization: Bearer &lt;token&gt;</code> — no cookies, no CSRF tokens, no session to keep alive.</li>
+                <br/>
+                <img src="./img/postman.png" class="img img-fluid" loading="lazy" alt="JWT Auth Pro User Screen" style="max-width: 100%; border-radius: 8px;"/>
+                <br/>
+                <li>Included with testing endpoints with postman collection.</li>
+                <br/>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="row oe_spaced">
+        <div class="col-12 text-center">
+            <h3>Requirements</h3>
+            <p>Python packages: <code>PyJWT</code>, <code>cryptography</code> (install via pip on the Odoo server).</p>
+            <p>Compatible with Odoo 16.0.</p>
+        </div>
+    </div>
+</section>

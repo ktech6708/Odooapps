@@ -1,0 +1,145 @@
+{
+  "info": {
+    "name": "Odoo JWT Auth Pro - Test Flow",
+    "description": "Tests the full client_credentials -> JWT -> protected endpoint flow for jwt_auth_pro.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8069" },
+    { "key": "client_id", "value": "PASTE_CLIENT_ID_HERE" },
+    { "key": "client_secret", "value": "PASTE_CLIENT_SECRET_HERE" },
+    { "key": "access_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Public probe (no auth)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/test/public",
+        "header": []
+      }
+    },
+    {
+      "name": "1. Get token (client_credentials)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.access_token) {",
+              "    pm.collectionVariables.set('access_token', json.access_token);",
+              "    console.log('Saved access_token to collection variable');",
+              "}",
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has access_token', () => pm.expect(json.access_token).to.exist);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/auth/token",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "client_credentials" },
+            { "key": "client_id", "value": "{{client_id}}" },
+            { "key": "client_secret", "value": "{{client_secret}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Whoami (protected GET)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('is_service_account true', () => pm.expect(pm.response.json().is_service_account).to.eql(true));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/test/whoami",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ]
+      }
+    },
+    {
+      "name": "3. Echo (protected POST)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/test/echo",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"employee_id\": 123,\n  \"note\": \"test payload from Postman\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Whoami with NO token (expect 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/test/whoami",
+        "header": []
+      }
+    },
+    {
+      "name": "5. Revoke current token",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/auth/revoke",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ]
+      }
+    },
+    {
+      "name": "6. Whoami AFTER revoke (expect 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 401 after revoke', () => pm.response.to.have.status(401));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/test/whoami",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ]
+      }
+    }
+  ]
+}

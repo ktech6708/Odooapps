@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        RSA keypair is generated lazily on first token request/verification
+        via utils/jwt_helper.py:ensure_keypair(), not seeded here, so each
+        environment (dev/UAT/prod) gets its own unique keypair automatically
+        and you never accidentally ship a shared private key in source control.
+    -->
+</odoo>

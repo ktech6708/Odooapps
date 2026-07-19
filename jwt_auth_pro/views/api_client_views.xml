@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_api_client_form" model="ir.ui.view">
+        <field name="name">api.client.form</field>
+        <field name="model">api.client</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!-- Buttons for Users -->
+                    <button name="action_request_approval" string="Request Approval" type="object"
+                            class="oe_highlight" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_reset_draft" string="Reset To Draft" type="object"
+                            class="oe_highlight" attrs="{'invisible': [('state', '!=', 'approved')]}"/>
+
+                    <!-- Buttons for Admins -->
+                    <button name="action_approve" string="Approve" type="object"
+                            class="oe_highlight" groups="jwt_auth_pro.group_jwt_auth_admin"
+                            attrs="{'invisible': [('state', '!=', 'pending')]}"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            class="btn-danger" groups="jwt_auth_pro.group_jwt_auth_admin"
+                            attrs="{'invisible': [('state', '!=', 'pending')]}"/>
+
+                    <!-- Statusbar -->
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved"/>
+                    <button name="action_regenerate_secret" type="object"
+                            string="(Re)generate Secret" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"
+                            confirm="This invalidates the previous secret immediately. Continue?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. HRMS Vendor X - Prod" attrs="{'readonly': [('state', '=', 'approved')]}"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="client_id" attrs="{'readonly': [('state', '=', 'approved')]}"/>
+                            <field name="secret_last4" string="Secret" readonly="1"/>
+                            <field name="user_id" attrs="{'readonly': [('state', '=', 'approved')]}"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="expiry_date" attrs="{'readonly': [('state', '=', 'approved')]}"/>
+                            <field name="token_lifetime_minutes" attrs="{'readonly': [('state', '=', 'approved')]}"/>
+                            <field name="max_tokens_per_day" attrs="{'readonly': [('state', '=', 'approved')]}"/>
+                            <field name="allowed_ip" placeholder="203.0.113.10, 10.0.0.0/24" attrs="{'readonly': [('state', '=', 'approved')]}"/>
+                        </group>
+                    </group>
+                    <field name="note" attrs="{'readonly': [('state', '=', 'approved')]}" placeholder="Internal notes: who owns this integration, ticket ref, etc."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_api_client_list" model="ir.ui.view">
+        <field name="name">api.client.list</field>
+        <field name="model">api.client</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="user_id"/>
+                <field name="active" invisible="1"/>
+                <field name="expiry_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_api_client_search" model="ir.ui.view">
+        <field name="name">api.client.search</field>
+        <field name="model">api.client</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="client_id"/>
+                <field name="user_id"/>
+                <filter name="filter_active" string="Active" domain="[('active', '=', True)]"/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter name="filter_no_expiry" string="No Expiry Set" domain="[('expiry_date', '=', False)]"/>
+                <filter name="filter_has_expiry" string="Has Expiry" domain="[('expiry_date', '!=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_user" string="Runs As" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_by_active" string="Active" context="{'group_by': 'active'}"/>
+                    <filter name="group_by_expiry" string="Expiry Date" context="{'group_by': 'expiry_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_api_client" model="ir.actions.act_window">
+        <field name="name">API Clients</field>
+        <field name="res_model">api.client</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_api_client_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+    </record>
+
+    <record id="view_jwt_token_list" model="ir.ui.view">
+        <field name="name">jwt.token.list</field>
+        <field name="model">jwt.token</field>
+        <field name="arch" type="xml">
+            <tree create="false" edit="false">
+                <field name="jti"/>
+                <field name="user_id"/>
+                <field name="client_id"/>
+                <field name="issued_at"/>
+                <field name="expires_at"/>
+                <field name="revoked"/>
+                <field name="source_ip"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_jwt_token_search" model="ir.ui.view">
+        <field name="name">jwt.token.search</field>
+        <field name="model">jwt.token</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="jti"/>
+                <field name="client_id"/>
+                <field name="user_id"/>
+                <field name="source_ip"/>
+                <filter name="filter_active_tokens" string="Active" domain="[('revoked', '=', False)]"/>
+                <filter name="filter_revoked" string="Revoked" domain="[('revoked', '=', True)]"/>
+                <separator/>
+                <filter name="filter_issued_today" string="Issued Today"
+                        domain="[('issued_at', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_client" string="Client" context="{'group_by': 'client_id'}"/>
+                    <filter name="group_by_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_by_revoked" string="Revoked" context="{'group_by': 'revoked'}"/>
+                    <filter name="group_by_issued_day" string="Issued Date" context="{'group_by': 'issued_at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_jwt_token" model="ir.actions.act_window">
+        <field name="name">JWT Audit Log</field>
+        <field name="res_model">jwt.token</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_jwt_token_search"/>
+        <field name="context">{'search_default_filter_active_tokens': 1}</field>
+    </record>
+    <menuitem id="menu_jwt_auth_root" groups="jwt_auth_pro.group_jwt_auth_user,jwt_auth_pro.group_jwt_auth_admin" name="API Integrations" sequence="95"/>
+    <menuitem id="menu_api_client" name="API Clients" parent="menu_jwt_auth_root" action="action_api_client"
+              sequence="10"/>
+    <menuitem id="menu_jwt_token" name="Token Audit Log" parent="menu_jwt_auth_root" action="action_jwt_token"
+              sequence="20"/>
+
+</odoo>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_service_account" model="ir.ui.view">
+        <field name="name">res.users.form.service.account</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="is_service_account"
+                       help="If checked, this user can never log into the web UI, portal, or authenticate with a password - only via JWT/api.client."/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

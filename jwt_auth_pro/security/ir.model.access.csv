@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_api_client_secret_wizard_admin,api.client.secret.wizard.admin,model_api_client_secret_wizard,group_jwt_auth_admin,1,1,1,1
+access_api_client_secret_wizard_system,api.client.secret.wizard.system,model_api_client_secret_wizard,base.group_system,1,1,1,1
+access_api_client_user,api.client.user,model_api_client,jwt_auth_pro.group_jwt_auth_user,1,1,0,0
+access_api_client_admin,api.client.admin,model_api_client,jwt_auth_pro.group_jwt_auth_admin,1,1,1,0
+access_jwt_token_user,jwt.token.user,model_jwt_token,jwt_auth_pro.group_jwt_auth_user,1,1,0,0
+access_jwt_token_admin,jwt.token.admin,model_jwt_token,jwt_auth_pro.group_jwt_auth_admin,1,1,1,0
